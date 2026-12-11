@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useSyncExternalStore } from 'react'
 import { ClockIcon, InfoIcon, SendHorizontalIcon, XIcon } from 'lucide-react'
 
 import {
@@ -18,7 +18,26 @@ import {
 } from '@/components/ui/input-group'
 import { Spinner } from '@/components/ui/spinner'
 import { env } from '@/config/env'
+import { useIsMobile } from '@/hooks/use-mobile'
 import { MAX_QUERY_LENGTH, validateChatQuery } from '@/lib/validation'
+
+const COARSE_POINTER_QUERY = '(pointer: coarse)'
+
+function subscribeCoarsePointer(callback: () => void) {
+  if (typeof window === 'undefined' || !window.matchMedia) {
+    return () => {}
+  }
+  const mql = window.matchMedia(COARSE_POINTER_QUERY)
+  mql.addEventListener('change', callback)
+  return () => mql.removeEventListener('change', callback)
+}
+
+function getCoarsePointerSnapshot() {
+  if (typeof window === 'undefined' || !window.matchMedia) {
+    return false
+  }
+  return window.matchMedia(COARSE_POINTER_QUERY).matches
+}
 
 interface ChatComposerProps {
   isSending: boolean
@@ -33,6 +52,14 @@ export function ChatComposer({
   cooldownSeconds,
   onSubmitQuery,
 }: ChatComposerProps) {
+  const isMobileViewport = useIsMobile()
+  const isCoarsePointer = useSyncExternalStore(
+    subscribeCoarsePointer,
+    getCoarsePointerSnapshot,
+    () => false
+  )
+  const isMobileInput = isMobileViewport || isCoarsePointer
+
   const [draft, setDraft] = useState('')
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
   const [isStatelessWarningDismissed, setIsStatelessWarningDismissed] =
@@ -60,7 +87,12 @@ export function ChatComposer({
   }
 
   const handleKeyDown = (event: React.KeyboardEvent<HTMLTextAreaElement>) => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (
+      !isMobileInput &&
+      event.key === 'Enter' &&
+      !event.shiftKey &&
+      !event.nativeEvent.isComposing
+    ) {
       event.preventDefault()
       void handleSubmit()
     }
@@ -120,6 +152,7 @@ export function ChatComposer({
               }
             }}
             onKeyDown={handleKeyDown}
+            enterKeyHint={isMobileInput ? 'enter' : 'send'}
             disabled={isSending}
             aria-invalid={shouldShowValidationError || undefined}
             aria-describedby="chat-composer-help chat-composer-error"
@@ -165,11 +198,11 @@ export function ChatComposer({
 
         {shouldShowValidationError ? (
           <FieldError id="chat-composer-error">{validation.error}</FieldError>
-        ) : (
-          <FieldDescription className="text-xs">
+        ) : !isMobileInput ? (
+          <FieldDescription className="hidden text-xs md:block">
             Press Enter to send, Shift+Enter for a new line.
           </FieldDescription>
-        )}
+        ) : null}
       </Field>
     </form>
   )

@@ -55,7 +55,7 @@ export function AdminSheet({
             <div className="flex flex-col gap-0.5">
               <SheetTitle>Admin Workspace</SheetTitle>
               <SheetDescription>
-                Manage knowledge base ingestion and inspect RAG execution audit logs.
+                Manage knowledge base ingestion and inspect assistant execution audit logs.
               </SheetDescription>
             </div>
 

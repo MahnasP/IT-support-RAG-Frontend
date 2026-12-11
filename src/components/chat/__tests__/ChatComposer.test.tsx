@@ -27,8 +27,15 @@ function CooldownHarness({ transport }: { transport: ChatTransport }) {
 }
 
 describe('ChatComposer & 429 cooldown handling', () => {
+  const defaultInnerWidth = window.innerWidth
+
   afterEach(() => {
     window.localStorage.clear()
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: defaultInnerWidth,
+    })
     vi.useRealTimers()
     vi.restoreAllMocks()
   })
@@ -186,5 +193,107 @@ describe('ChatComposer & 429 cooldown handling', () => {
     expect(
       screen.getByText(/Stateless chat — no conversation memory/i)
     ).toBeInTheDocument()
+  })
+
+  it('shows Enter hint and submits on Enter on desktop', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockResolvedValue(true)
+
+    render(
+      <ChatComposer
+        isSending={false}
+        isCoolingDown={false}
+        cooldownSeconds={0}
+        onSubmitQuery={onSubmit}
+      />
+    )
+
+    expect(
+      screen.getByText(/Press Enter to send, Shift\+Enter for a new line\./i)
+    ).toBeInTheDocument()
+
+    const textarea = screen.getByLabelText(/ask an it support question/i)
+    expect(textarea).toHaveAttribute('enterkeyhint', 'send')
+
+    await user.type(textarea, 'Line 1{Shift>}{Enter}{/Shift}Line 2')
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(textarea).toHaveValue('Line 1\nLine 2')
+
+    await user.keyboard('{Enter}')
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith('Line 1\nLine 2')
+    })
+  })
+
+  it('hides Enter hint and inserts a newline on Enter on mobile screens', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockResolvedValue(true)
+
+    Object.defineProperty(window, 'innerWidth', {
+      writable: true,
+      configurable: true,
+      value: 375,
+    })
+
+    render(
+      <ChatComposer
+        isSending={false}
+        isCoolingDown={false}
+        cooldownSeconds={0}
+        onSubmitQuery={onSubmit}
+      />
+    )
+
+    expect(
+      screen.queryByText(/Press Enter to send, Shift\+Enter for a new line\./i)
+    ).not.toBeInTheDocument()
+
+    const textarea = screen.getByLabelText(/ask an it support question/i)
+    expect(textarea).toHaveAttribute('enterkeyhint', 'enter')
+
+    await user.type(textarea, 'First line{Enter}Second line')
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(textarea).toHaveValue('First line\nSecond line')
+
+    await user.click(screen.getByRole('button', { name: /send message/i }))
+    await waitFor(() => {
+      expect(onSubmit).toHaveBeenCalledWith('First line\nSecond line')
+    })
+  })
+
+  it('hides Enter hint and inserts a newline on Enter for coarse pointers even on wide screens', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockResolvedValue(true)
+
+    vi.spyOn(window, 'matchMedia').mockImplementation((query: string) => ({
+      matches: query === '(pointer: coarse)',
+      media: query,
+      onchange: null,
+      addListener: vi.fn(),
+      removeListener: vi.fn(),
+      addEventListener: vi.fn(),
+      removeEventListener: vi.fn(),
+      dispatchEvent: vi.fn(),
+    }))
+
+    render(
+      <ChatComposer
+        isSending={false}
+        isCoolingDown={false}
+        cooldownSeconds={0}
+        onSubmitQuery={onSubmit}
+      />
+    )
+
+    expect(
+      screen.queryByText(/Press Enter to send, Shift\+Enter for a new line\./i)
+    ).not.toBeInTheDocument()
+
+    const textarea = screen.getByLabelText(/ask an it support question/i)
+    await user.type(textarea, 'First line{Enter}Second line')
+
+    expect(onSubmit).not.toHaveBeenCalled()
+    expect(textarea).toHaveValue('First line\nSecond line')
   })
 })

@@ -29,12 +29,12 @@ export function HeaderBar({
     <header className="flex h-14 shrink-0 items-center justify-between gap-2 border-b px-4">
       <div className="flex min-w-0 items-center gap-2">
         <SidebarTrigger />
-        <Separator orientation="vertical" className="h-4" />
-        <div className="flex min-w-0 flex-col">
+        <Separator orientation="vertical" className="hidden h-4 sm:block" />
+        <div className="hidden min-w-0 flex-col sm:flex">
           <h1 className="truncate text-sm font-semibold">
             Enterprise IT Support Assistant
           </h1>
-          <span className="hidden truncate text-xs text-muted-foreground sm:inline">
+          <span className="truncate text-xs text-muted-foreground">
             Grounded internal IT knowledge, web fallback & policy guardrails
           </span>
         </div>

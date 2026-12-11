@@ -86,7 +86,7 @@ export function AppSidebar({
               <ShieldCheckIcon />
             </div>
             <div className="flex min-w-0 flex-col group-data-[collapsible=icon]:hidden">
-              <span className="truncate text-sm font-semibold">IT Support RAG</span>
+              <span className="truncate text-sm font-semibold">IT Support</span>
               <span className="truncate text-xs text-muted-foreground">
                 Agentic Assistant
               </span>

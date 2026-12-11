@@ -57,42 +57,44 @@ export function ChatWorkspace({
   return (
     <div className="flex min-h-0 flex-1 flex-col">
       {messages.length === 0 ? (
-        <div className="flex flex-1 items-center justify-center overflow-y-auto p-6">
-          <Empty className="max-w-3xl border">
-            <EmptyHeader className="max-w-lg">
-              <EmptyMedia variant="icon">
-                <BotIcon />
-              </EmptyMedia>
-              <EmptyTitle>Enterprise IT Support Assistant</EmptyTitle>
-              <EmptyDescription>
-                Ask questions about MFA recovery, VPN troubleshooting, M365 sync,
-                Windows endpoint security, or service catalog workflows.
-              </EmptyDescription>
-            </EmptyHeader>
-            <EmptyContent className="max-w-2xl">
-              <div className="grid w-full gap-2 sm:grid-cols-2">
-                {STARTER_PROMPTS.map((starter) => (
-                  <Button
-                    key={starter.id}
-                    type="button"
-                    variant="outline"
-                    disabled={isSending || isCoolingDown}
-                    onClick={() => void onSendMessage(starter.prompt)}
-                    className="h-auto flex-col items-start gap-1 p-3 text-left whitespace-normal"
-                  >
-                    <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
-                      <SparklesIcon />
-                      <span>{starter.category}</span>
-                    </span>
-                    <span className="text-sm font-medium">{starter.label}</span>
-                    <span className="line-clamp-2 text-xs font-normal text-muted-foreground">
-                      {starter.prompt}
-                    </span>
-                  </Button>
-                ))}
-              </div>
-            </EmptyContent>
-          </Empty>
+        <div className="flex min-h-0 flex-1 flex-col overflow-y-auto px-4 sm:px-6">
+          <div className="m-auto w-full max-w-3xl py-4 sm:py-6">
+            <Empty className="flex-none border p-4 sm:p-6">
+              <EmptyHeader className="max-w-lg">
+                <EmptyMedia variant="icon">
+                  <BotIcon />
+                </EmptyMedia>
+                <EmptyTitle>Enterprise IT Support Assistant</EmptyTitle>
+                <EmptyDescription>
+                  Ask questions about MFA recovery, VPN troubleshooting, M365 sync,
+                  Windows endpoint security, or service catalog workflows.
+                </EmptyDescription>
+              </EmptyHeader>
+              <EmptyContent className="max-w-2xl">
+                <div className="grid w-full gap-2 sm:grid-cols-2">
+                  {STARTER_PROMPTS.map((starter) => (
+                    <Button
+                      key={starter.id}
+                      type="button"
+                      variant="outline"
+                      disabled={isSending || isCoolingDown}
+                      onClick={() => void onSendMessage(starter.prompt)}
+                      className="h-auto flex-col items-start gap-1 p-3 text-left whitespace-normal"
+                    >
+                      <span className="flex items-center gap-1.5 text-xs font-medium text-muted-foreground">
+                        <SparklesIcon />
+                        <span>{starter.category}</span>
+                      </span>
+                      <span className="text-sm font-medium">{starter.label}</span>
+                      <span className="line-clamp-2 text-xs font-normal text-muted-foreground">
+                        {starter.prompt}
+                      </span>
+                    </Button>
+                  ))}
+                </div>
+              </EmptyContent>
+            </Empty>
+          </div>
         </div>
       ) : (
         <MessageScrollerProvider autoScroll>
