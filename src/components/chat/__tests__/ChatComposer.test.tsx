@@ -144,4 +144,47 @@ describe('ChatComposer & 429 cooldown handling', () => {
       screen.queryByText(/Rate limit reached — ready in/i)
     ).not.toBeInTheDocument()
   })
+
+  it('allows closing the stateless chat warning and shows it again on remount', async () => {
+    const user = userEvent.setup()
+    const onSubmit = vi.fn().mockResolvedValue(true)
+
+    const { unmount } = render(
+      <ChatComposer
+        isSending={false}
+        isCoolingDown={false}
+        cooldownSeconds={0}
+        onSubmitQuery={onSubmit}
+      />
+    )
+
+    expect(
+      screen.getByText(/Stateless chat — no conversation memory/i)
+    ).toBeInTheDocument()
+
+    const closeButton = screen.getByRole('button', {
+      name: /close stateless chat warning/i,
+    })
+    await user.click(closeButton)
+
+    expect(
+      screen.queryByText(/Stateless chat — no conversation memory/i)
+    ).not.toBeInTheDocument()
+    expect(onSubmit).not.toHaveBeenCalled()
+
+    unmount()
+
+    render(
+      <ChatComposer
+        isSending={false}
+        isCoolingDown={false}
+        cooldownSeconds={0}
+        onSubmitQuery={onSubmit}
+      />
+    )
+
+    expect(
+      screen.getByText(/Stateless chat — no conversation memory/i)
+    ).toBeInTheDocument()
+  })
 })

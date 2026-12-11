@@ -1,7 +1,13 @@
 import { useState } from 'react'
-import { ClockIcon, InfoIcon, SendHorizontalIcon } from 'lucide-react'
+import { ClockIcon, InfoIcon, SendHorizontalIcon, XIcon } from 'lucide-react'
 
-import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert'
+import {
+  Alert,
+  AlertAction,
+  AlertDescription,
+  AlertTitle,
+} from '@/components/ui/alert'
+import { Button } from '@/components/ui/button'
 import { Field, FieldDescription, FieldError, FieldLabel } from '@/components/ui/field'
 import {
   InputGroup,
@@ -29,6 +35,8 @@ export function ChatComposer({
 }: ChatComposerProps) {
   const [draft, setDraft] = useState('')
   const [hasAttemptedSubmit, setHasAttemptedSubmit] = useState(false)
+  const [isStatelessWarningDismissed, setIsStatelessWarningDismissed] =
+    useState(false)
 
   const validation = validateChatQuery(draft)
   const shouldShowValidationError =
@@ -63,7 +71,7 @@ export function ChatComposer({
       onSubmit={(e) => void handleSubmit(e)}
       className="flex flex-col gap-2 border-t bg-background px-4 py-3"
     >
-      {!env.enableMemory && (
+      {!env.enableMemory && !isStatelessWarningDismissed && (
         <Alert>
           <InfoIcon />
           <AlertTitle>Stateless chat — no conversation memory</AlertTitle>
@@ -71,6 +79,17 @@ export function ChatComposer({
             Each question is processed independently. Include full context rather
             than referring to earlier messages in this chat.
           </AlertDescription>
+          <AlertAction>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon-xs"
+              aria-label="Close stateless chat warning"
+              onClick={() => setIsStatelessWarningDismissed(true)}
+            >
+              <XIcon />
+            </Button>
+          </AlertAction>
         </Alert>
       )}
 
